@@ -52,6 +52,15 @@ const BTN_EMOJI = {
     contact: { id: '1549041283266248714', name: 'contact' }
 };
 
+// เลือกอีโมจิปุ่ม: ถ้าเป็นอีโมจิเซิร์ฟเวอร์ที่บอทมองไม่เห็น (คนละเซิร์ฟเวอร์/ถูกลบ) → ใช้อีโมจิปกติแทน กัน error Invalid emoji
+const BTN_FALLBACK = { work: '🛠️', done: '✅', close: '❌', contact: '🎫' };
+function btnEmoji(key) {
+    const e = BTN_EMOJI[key];
+    if (!e) return BTN_FALLBACK[key];
+    if (!e.id) return e;
+    return client.emojis.cache.has(e.id) ? e : { name: BTN_FALLBACK[key] };
+}
+
 const LOG_CHANNEL_ID = '1576212746838736936';   // ห้อง log สรุปตอนลบห้องตั๋ว (ว่าง = ไม่ส่ง log)
 // ห้องโชว์สินค้าที่จัดส่งแล้ว (ส่งสรุปออเดอร์ให้คนอื่นเห็นตอนกดปิดห้อง)
 const PRODUCT_CHANNELS = { nitro: '1558742285288472667', frame: '1558742508555735070' };
@@ -807,7 +816,7 @@ async function handleSlash(interaction) {
                 .setColor('#00B2FF')
                 .setFooter({ text: 'ระบบร้านค้าอัตโนมัติ' });
             const buttons = new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId('create_ticket').setLabel('ᴄʀᴇᴀᴛᴇ ᴛɪᴄᴋᴇᴛ').setEmoji(BTN_EMOJI.contact).setStyle(ButtonStyle.Success)
+                new ButtonBuilder().setCustomId('create_ticket').setLabel('ᴄʀᴇᴀᴛᴇ ᴛɪᴄᴋᴇᴛ').setEmoji(btnEmoji('contact')).setStyle(ButtonStyle.Success)
             );
             await interaction.channel.send({ embeds: [embed], components: [buttons] });
             return reply('✅ วางปุ่มเปิดตั๋วแล้ว');
@@ -1021,8 +1030,8 @@ client.on('interactionCreate', async (interaction) => {
                 .setDescription(`สวัสดีครับ <@${interaction.user.id}>\n\nแจ้งรายละเอียดที่ต้องการได้เลยครับ รอแอดมินเข้ามาดำเนินการและแจ้งยอดชำระให้สักครู่นะครับ`);
 
             const btns = new ActionRowBuilder().addComponents(
-                new ButtonBuilder().setCustomId('btn_work').setLabel('รับงาน').setEmoji(BTN_EMOJI.work).setStyle(ButtonStyle.Primary),
-                new ButtonBuilder().setCustomId('btn_done').setLabel('ปิดห้อง').setEmoji(BTN_EMOJI.done).setStyle(ButtonStyle.Success)
+                new ButtonBuilder().setCustomId('btn_work').setLabel('รับงาน').setEmoji(btnEmoji('work')).setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId('btn_done').setLabel('ปิดห้อง').setEmoji(btnEmoji('done')).setStyle(ButtonStyle.Success)
             );
 
             const rewardEmbed = buildRewardEmbed(interaction.user.id);
@@ -1262,7 +1271,7 @@ client.on('interactionCreate', async (interaction) => {
                 components: [new ActionRowBuilder().addComponents(
                     new ButtonBuilder().setCustomId('close_type_nitro').setLabel('Nitro').setEmoji('🎁').setStyle(ButtonStyle.Primary),
                     new ButtonBuilder().setCustomId('close_type_frame').setLabel('กรอบรูป').setEmoji('🖼️').setStyle(ButtonStyle.Secondary),
-                    new ButtonBuilder().setCustomId('close_type_cancel').setLabel('ยกเลิก').setEmoji(BTN_EMOJI.close).setStyle(ButtonStyle.Danger)
+                    new ButtonBuilder().setCustomId('close_type_cancel').setLabel('ยกเลิก').setEmoji(btnEmoji('close')).setStyle(ButtonStyle.Danger)
                 )],
                 ephemeral: true
             });
